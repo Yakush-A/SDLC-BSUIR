@@ -1,6 +1,6 @@
-# UML-модели динамического поведения
+# UML-модели Sheet Export
 
-Модели динамического поведения модуля **Sheet Export** проекта Live D&D List. Диаграммы построены по документации предыдущих лабораторных работ: SRS v0.2 (`../srs/srs.md`) и SDD (`../sdd/sdd.md`).
+Модели динамического и статического поведения модуля **Sheet Export** проекта Live D&D List. Диаграммы построены по документации предыдущих лабораторных работ: SRS v0.2 (`../srs/srs.md`) и SDD (`../sdd/sdd.md`).
 
 ## Документы
 
@@ -9,7 +9,8 @@
 | [`use-cases.md`](use-cases.md) | Актёры, перечень прецедентов и описания UC-01 … UC-10: пояснение, предусловия, потоки, постусловия |
 | [`glossary.md`](glossary.md) | Глоссарий проекта в виде таблицы |
 | [`supplementary-spec.md`](supplementary-spec.md) | Дополнительные спецификации `SS-001 … SS-083`, действующие на все прецеденты |
-| [`diagrams/`](diagrams/) | Исходники PlantUML и PNG-диаграммы |
+| [`diagrams/`](diagrams/) | Исходники PlantUML и PNG динамических диаграмм |
+| [`static/`](static/) | Исходники PlantUML и PNG статических диаграмм |
 
 ## Состав диаграмм
 
@@ -23,6 +24,15 @@
 | [`diagrams/sd-02-handle-errors.puml`](diagrams/sd-02-handle-errors.puml) | Последовательности | Обработка ошибок: 401/404, 4xx Renderer, 503, 504, 500 и отмена записи | REQ-SEC-001; REQ-REL-003; REQ-INT-011 |
 
 Исходники `.puml` — основной источник диаграмм; PNG в том же каталоге получены из них и предназначены для вставки в SDD и отчёт.
+
+## Состав статических диаграмм
+
+| Файл | Тип диаграммы | Что показывает | Связанные требования |
+|------|---------------|----------------|----------------------|
+| [`static/cd-01-backend-classes.puml`](static/cd-01-backend-classes.puml) | Классов | Frontend и backend: контроллер, фасад, SPI, модель и адаптеры | REQ-FUNC-001 … 013, REQ-REUSE-001 … 004, REQ-INT-004, 009 |
+| [`static/cd-02-renderer-classes.puml`](static/cd-02-renderer-classes.puml) | Классов | Внутренние классы Typst Renderer на Java/Spring | REQ-INT-011, REQ-SEC-006, REQ-REL-003 |
+| [`static/cmp-01-components.puml`](static/cmp-01-components.puml) | Компонентов | Frontend, backend, Renderer, PostgreSQL и внешний хост портрета | REQ-INT-001 … 004, 010, 011; REQ-REUSE-001 |
+| [`static/dep-01-deployment.puml`](static/dep-01-deployment.puml) | Развёртывания | Браузер, Docker host, контейнеры, `render-net` и артефакты | REQ-INT-001, 002, 011; REQ-PORT-001; REQ-SEC-006 |
 
 ## Оформление
 
@@ -44,6 +54,8 @@
 ```bash
 cd uml/diagrams
 java -DPLANTUML_LIMIT_SIZE=16384 -jar plantuml.jar -tpng -scale 2 *.puml
+cd ../static
+java -DPLANTUML_LIMIT_SIZE=16384 -jar plantuml.jar -tpng -scale 2 *.puml
 ```
 
 PNG создаются рядом с исходниками. Имя файла PNG определяется строкой `@startuml <name>`, поэтому оно совпадает с именем `.puml`.
@@ -52,4 +64,4 @@ PNG создаются рядом с исходниками. Имя файла P
 
 - Требования и критерии приёмки — в `../srs/srs.md`.
 - Компоненты, интерфейсы и алгоритмы — в `../sdd/sdd.md`.
-- Архитектурные решения — в `../sdd/ADR-*.md`; решение о генерации PDF — `../sdd/ADR-0001-typst-renderer.md`, решение о моделировании UML — `../sdd/ADR-0007-uml-dynamic-modeling.md`.
+- Архитектурные решения — в `../sdd/ADR-*.md`; решение о генерации PDF — `../sdd/ADR-0001-typst-renderer.md`, решение о моделировании UML — `../sdd/ADR-0007-uml-dynamic-modeling.md`, решение о статической структуре — `../sdd/ADR-0008-static-structure-modeling.md`.

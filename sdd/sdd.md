@@ -2,7 +2,7 @@
 
 Для модуля «Генератор отчётов листов персонажей» (Sheet Export) проекта Live D&D List
 
-Версия 0.4
+Версия 0.4.0
 
 Подготовил(а) А.П. Якуш
 
@@ -32,15 +32,15 @@
 | Name | Date | Reason For Changes | Version |
 |------|------|--------------------|---------|
 | А.П. Якуш | 07.11.2026 | Первая редакция на основе SRS v0.1 и ADR-0001 … 0006 | 0.1 |
-| А.П. Якуш | 15.11.2026 | Замена PDFBox на локальный Typst Renderer; синхронизация с SRS v0.2, уточнение внутреннего API, безопасности и проверки | 0.2 |
-| А.П. Якуш | 15.11.2026 | Согласование SDD с SRS v0.2; добавлены требования REQ-INT-011 и REQ-SEC-006, уточнены тесты и контракт Renderer | 0.3 |
-| А.П. Якуш | 17.11.2026 | Добавлена UML-модель динамического поведения (варианты использования, активность, состояния, последовательности), глоссарий и дополнительные спецификации; синхронизированы ADR-0001 … ADR-0007 | 0.4 |
+| А.П. Якуш | 15.11.2026 | Согласование SDD с SRS v0.2; добавлены требования REQ-INT-011 и REQ-SEC-006, уточнены тесты и контракт Renderer | 0.2 |
+| А.П. Якуш | 17.11.2026 | Добавлена UML-модель динамического поведения (варианты использования, активность, состояния, последовательности), глоссарий и дополнительные спецификации; синхронизированы ADR-0001 … ADR-0007 | 0.3 |
+| А.П. Якуш | 22.11.2026 | Добавлена статическая UML-модель (классы, компоненты, развёртывание), представления DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02 и ADR-0008 | 0.4 |
 
 ---
 
 ## 1. Введение {#1-introduction}
 
-Документ описывает проектное устройство модуля экспорта листа персонажа в PDF внутри Live D&D List: компоненты, интерфейсы, потоки данных, алгоритмы, развёртывание и принятые архитектурные решения. В редакции 0.2 исходная архитектура на PDFBox заменена отдельным локальным сервисом Typst Renderer; редакция 0.3 уточняет проектные представления и синхронизирует их с SRS v0.2; редакция 0.4 добавляет UML-модель динамического поведения, глоссарий и дополнительные спецификации.
+Документ описывает проектное устройство модуля экспорта листа персонажа в PDF внутри Live D&D List: компоненты, интерфейсы, потоки данных, алгоритмы, развёртывание и принятые архитектурные решения. В редакции 0.2 исходная архитектура на PDFBox заменена отдельным локальным сервисом Typst Renderer; редакция 0.3 уточняет проектные представления и синхронизирует их с SRS v0.2; редакция 0.4 добавляет UML-модель динамического поведения, глоссарий и дополнительные спецификации; редакция 0.5.0 добавляет статическую UML-модель.
 
 ### 1.1 Назначение документа {#11-document-purpose}
 
@@ -48,7 +48,7 @@ SDD определяет структуру реализации и служит
 
 ### 1.2 Область применения {#12-subject-scope}
 
-Проектируется модуль Sheet Export версии продукта 0.1; настоящая редакция SDD — 0.4. Модуль интегрируется в Live D&D List (backend Java 21 / Spring Boot 4.0.2, frontend React / TypeScript). Backend получает и проверяет данные персонажа, преобразует их в нейтральную структуру, а затем передаёт её локальному Typst Renderer. Renderer компилирует фиксированный Typst-шаблон в PDF. Frontend сохраняет полученный файл в каталог, выбранный пользователем.
+Проектируется модуль Sheet Export версии продукта 0.1; настоящая редакция SDD — 0.5.0. Модуль интегрируется в Live D&D List (backend Java 21 / Spring Boot 4.0.2, frontend React / TypeScript). Backend получает и проверяет данные персонажа, преобразует их в нейтральную структуру, а затем передаёт её локальному Typst Renderer. Renderer компилирует фиксированный Typst-шаблон в PDF. Frontend сохраняет полученный файл в каталог, выбранный пользователем.
 
 **Входит:** пакет `dev.ushki.sheetexport` в backend; адаптер D&D 5e и REST-контроллер в проекте; HTTP-клиент Typst Renderer; отдельный контейнер Typst Renderer с HTTP-адаптером и Typst Compiler; шаблоны `.typ`, шрифты и ресурсы подписей; кнопка и логика сохранения во frontend.
 
@@ -80,7 +80,7 @@ SDD определяет структуру реализации и служит
 | № | Источник | Тип | Расположение |
 |---|----------|-----|--------------|
 | 1 | SRS модуля Sheet Export, версия 0.2 | Нормативная | `srs/srs.md` |
-| 2 | Протоколы архитектурных решений ADR-0001 … ADR-0007 | Нормативная | `sdd/` |
+| 2 | Протоколы архитектурных решений ADR-0001 … ADR-0008 | Нормативная | `sdd/` |
 | 3 | План реализации и переписка с Заказчиком | Справочная | `plan/plan.md`, `correspondence/` |
 | 4 | Репозиторий Live D&D List | Нормативная для ограничений существующего проекта | https://github.com/Margit-The-Fell-Omen/liveDndList |
 | 5 | Typst Compiler, репозиторий и CLI | Нормативная для выбранной версии | https://github.com/typst/typst |
@@ -89,7 +89,7 @@ SDD определяет структуру реализации и служит
 | 8 | Typst: ограничение корня проекта и доступ к файлам | Справочная | https://typst.app/docs/reference/foundations/path/ |
 | 9 | Typst: параметры шрифтов | Справочная | https://typst.app/docs/reference/text/text/ |
 | 10 | Typst: экспорт PDF | Справочная | https://typst.app/docs/reference/pdf/ |
-| 11 | pikepdf: работа с XMP и Document Information metadata | Справочная | https://pikepdf.readthedocs.io/en/latest/topics/metadata.html |
+| 11 | Apache PDFBox 3.x: работа с XMP и Document Information metadata | Справочная | https://pdfbox.apache.org |
 | 12 | File System Access API | Справочная | https://developer.mozilla.org/docs/Web/API/File_System_API |
 | 13 | RFC 6266, RFC 5987 (Content-Disposition) | Справочная | IETF |
 | 14 | SIL Open Font License 1.1 | Справочная | https://openfontlicense.org |
@@ -97,17 +97,18 @@ SDD определяет структуру реализации и служит
 | 16 | Лабораторная работа №5, БГУИР | Нормативная | `Лабораторная_работа_5.pdf` |
 | 17 | Модель вариантов использования, глоссарий и дополнительные спецификации | Нормативная | `uml/` |
 | 18 | UML-диаграммы динамического поведения (PlantUML) | Нормативная | `uml/diagrams/` |
-| 19 | PlantUML | Справочная | https://plantuml.com/ |
+| 19 | UML-диаграммы статической структуры (PlantUML) | Нормативная | `uml/static/` |
+| 20 | PlantUML | Справочная | https://plantuml.com/ |
 
 ### 1.5 Обзор документа {#15-document-overview}
 
-Раздел 2 описывает общую архитектуру, стейкхолдеров и выбранные точки зрения. Раздел 3 содержит проектные представления с ID `DV-XXX-NN`, связи с требованиями SRS и решениями ADR. Раздел 4 кратко перечисляет принятые решения, полные обоснования находятся в `sdd/`. Раздел 5 содержит приоритеты, трассировку, соответствие данных полям листа, конфигурацию и риски. Диаграммы контекста и архитектуры описывают интеграцию с Typst Renderer; их исходники SysML v2 хранятся в `srs/diagrams/`. UML-модель динамического поведения (варианты использования, активность, состояния, последовательности) хранится в `uml/`; исходники PlantUML и PNG находятся в `uml/diagrams/`, описания актёров и прецедентов — в `uml/use-cases.md`.
+Раздел 2 описывает общую архитектуру, стейкхолдеров и выбранные точки зрения. Раздел 3 содержит проектные представления с ID `DV-XXX-NN`, связи с требованиями SRS и решениями ADR. Раздел 4 кратко перечисляет принятые решения, полные обоснования находятся в `sdd/`. Раздел 5 содержит приоритеты, трассировку, соответствие данных полям листа, конфигурацию и риски. Диаграммы контекста и архитектуры описывают интеграцию с Typst Renderer; их исходники SysML v2 хранятся в `srs/diagrams/`. UML-модель динамического поведения (варианты использования, активность, состояния, последовательности) хранится в `uml/`; её исходники PlantUML и PNG находятся в `uml/diagrams/`, описания актёров и прецедентов — в `uml/use-cases.md`. Статическая UML-модель (классы, компоненты, развёртывание) хранится в `uml/static/`.
 
 ---
 
 ## 2. Обзор дизайна {#2-design-overview}
 
-Решение состоит из двух основных технических частей. Java-модуль `dev.ushki.sheetexport` изолирует приложение от деталей генерации и предоставляет единый фасад. Отдельный контейнер Typst Renderer получает JSON-данные и, при наличии, файл портрета, подготавливает временный проект и запускает Typst Compiler. Шаблоны Typst отвечают за компоновку, типографику, таблицы и разбиение документа на страницы; Java не реализует собственный движок раскладки и не зависит от PDFBox.
+Решение состоит из двух основных технических частей. Java-модуль `dev.ushki.sheetexport` изолирует приложение от деталей генерации и предоставляет единый фасад. Отдельный Java/Spring-сервис Typst Renderer получает JSON-данные и, при наличии, файл портрета, подготавливает временный проект и запускает Typst Compiler. Шаблоны Typst отвечают за компоновку, типографику, таблицы и разбиение документа на страницы; Java-ядро Sheet Export не реализует собственный движок раскладки и не зависит от PDFBox, а PDFBox допускается только в модуле Renderer для финализации метаданных.
 
 Поток экспорта: frontend открывает диалог сохранения → отправляет отложенные изменения → backend проверяет владельца и получает данные → D&D-провайдер формирует `SheetModel` → backend передаёт JSON и проверенные ресурсы Typst Renderer → Renderer компилирует PDF → backend возвращает PDF → frontend завершает запись файла.
 
@@ -128,8 +129,8 @@ SDD определяет структуру реализации и служит
 |--------------|--------------|--------------|------|---------------|
 | Контекст | Используется | Границы, акторы, Typst Renderer и файловая система | Диаграмма SysML v2 | DV-CTX-01 |
 | Варианты использования | Используется | Актёры, прецеденты, связи `include`/`extend` | Диаграмма вариантов использования UML | DV-UC-01 |
-| Композиция | Используется | Состав backend, frontend и отдельного Renderer | Диаграмма компонентов / таблица | DV-CMP-01 |
-| Логическое | Используется | Основные классы Java и части Renderer | UML / описание | DV-LOG-01 |
+| Композиция | Используется | Состав backend, frontend и отдельного Renderer | Диаграмма компонентов / таблица | DV-CMP-01, DV-CMP-02 |
+| Логическое | Используется | Основные классы Java и части Renderer | UML-диаграммы классов / описание | DV-LOG-01, DV-CLS-01, DV-CLS-02 |
 | Физическое | Не применяется | Новое аппаратное оборудование отсутствует | — | — |
 | Структура | Используется | Пакеты Java и каталоги Renderer | Таблица пакетов | DV-STR-01 |
 | Зависимости | Используется | Направление зависимостей и границы контейнеров | Диаграмма SysML v2 / таблица | DV-DEP-01 |
@@ -140,7 +141,7 @@ SDD определяет структуру реализации и служит
 | Динамика состояний | Используется | Состояния кнопки, диалога сохранения и задания Renderer | Диаграммы состояний UML | DV-STA-01, DV-STA-02 |
 | Параллелизм | Используется | Ограничение одновременных компиляций | Описание | DV-CON-01 |
 | Паттерны | Используется | Ports and Adapters, Strategy, Facade, Template | Таблица | DV-PAT-01 |
-| Развёртывание | Используется | Docker Compose, сети, контейнеры и ограничения | Диаграмма развёртывания / описание | DV-DPL-01 |
+| Развёртывание | Используется | Docker Compose, сети, контейнеры и ограничения | Диаграмма развёртывания / описание | DV-DPL-01, DV-DPL-02 |
 | Ресурсы | Используется | CPU, память, временные файлы, шрифты и сеть | Таблица лимитов | DV-RES-01 |
 
 ---
@@ -198,7 +199,7 @@ SDD определяет структуру реализации и служит
 | `DndSheetProvider` | `dev.ushki.livedndlist.export` | Преобразование `CharacterResponse` и связанных данных в `SheetModel` | Новое |
 | `dev.ushki.sheetexport` | Тот же Maven-модуль, отдельный корневой пакет | Фасад, SPI, модель данных, вызов Renderer, проверка результата | Новое |
 | `TypstRendererClient` | `dev.ushki.sheetexport.client` | Вызов внутреннего API Renderer, передача JSON и локальных ресурсов, обработка ошибок | Новое |
-| `typst-renderer` | Отдельный сервис Docker Compose | HTTP-адаптер, временное рабочее окружение, Typst CLI, шаблоны, шрифты и финализация метаданных PDF | Новый контейнер |
+| `typst-renderer` | Отдельный сервис Docker Compose | Spring Boot HTTP-адаптер, временное рабочее окружение, Typst CLI, шаблоны, шрифты и финализация метаданных PDF | Новый контейнер |
 | `CharacterService`, `GlobalExceptionHandler`, JWT-фильтр | Проект | Получение данных с проверкой владельца, формат ошибок и авторизация | Существующее |
 
   Внутри Renderer выделяются HTTP API, `WorkspaceManager`, `TypstProcessRunner`, `PdfMetadataFinalizer`, набор шаблонов Typst и каталог шрифтов. Диаграмма изоляции: исходник `srs/diagrams/03-module-architecture.sysml`, визуальное представление `srs/diagrams/03-module-architecture.png`.
@@ -222,7 +223,7 @@ Java-сторона:
 
 Typst Renderer:
 
-- `RenderApi` — внутренние HTTP endpoints.
+- `RenderController` — Spring REST controller внутренних HTTP endpoints.
 - `WorkspaceManager` — создание и удаление изолированного временного каталога для каждого запроса.
 - `TypstProcessRunner` — запуск фиксированной команды `typst compile` с ограничением времени.
 - `PdfMetadataFinalizer` — проверка версии и структуры PDF, установка Title и Creator в Document Information и XMP-метаданных.
@@ -230,7 +231,7 @@ Typst Renderer:
 - `TemplateBundle` — `main.typ`, компоненты, стили и ресурсы подписей.
 - `FontBundle` — шрифты, доступные компилятору.
 
-Компоновка документа, переносы, таблицы, страницы продолжения и оформление реализуются в Typst-шаблонах. В Java отсутствуют `LayoutEngine`, `PdfRenderer`, `PDDocument` и другие классы PDFBox. Постобработка PDF ограничена проверкой результата и метаданных; pikepdf используется только внутри Renderer.
+Компоновка документа, переносы, таблицы, страницы продолжения и оформление реализуются в Typst-шаблонах. В Java-ядре Sheet Export отсутствуют `LayoutEngine`, `PdfRenderer`, `PDDocument` и другие классы PDFBox. Постобработка PDF ограничена проверкой результата и метаданных; PDFBox 3.x используется только внутри Renderer.
 - **More Information**: REQ-REUSE-002, REQ-FUNC-014 … 020; DEC-001, DEC-002, DEC-006.
 
 ### DV-STR-01-structure
@@ -251,9 +252,9 @@ Typst Renderer:
 
 | Каталог Renderer | Содержимое | Назначение |
 |------------------|------------|------------|
-| `renderer/api/` | HTTP-маршруты и схемы входа/ошибок | Внутренний HTTP API |
+| `renderer/web/` | `RenderController`, `RenderExceptionHandler`, `HealthController`, схемы входа/ошибок | Внутренний HTTP API |
 | `renderer/compile/` | `WorkspaceManager`, `TypstProcessRunner` | Запуск компиляции и очистка временных файлов |
-| `renderer/pdf/` | `PdfMetadataFinalizer` (pikepdf) | Проверка PDF, установка Title/Creator и сохранение метаданных |
+| `renderer/pdf/` | `PdfMetadataFinalizer` (PDFBox 3.x) | Проверка PDF, установка Title/Creator и сохранение метаданных |
 | `renderer/templates/dnd5e/` | `main.typ`, `pages/`, `components/`, `styles/`, `labels/` | Шаблон D&D 5e |
 | `renderer/fonts/` | Noto Sans Regular/Bold/Italic и лицензия | Детерминированный набор шрифтов |
 | `renderer/tests/` | fixtures, контрактные и визуальные тесты | Проверка шаблонов и HTTP API |
@@ -271,12 +272,12 @@ Typst Renderer:
 | Правило | Проверка |
 |---------|----------|
 | `dev.ushki.sheetexport..` не зависит от `dev.ushki.livedndlist..` | ArchUnit `IsolationTest` |
-| Java-пакеты не импортируют классы PDFBox и Typst runtime | ArchUnit / проверка зависимостей Maven |
+| `dev.ushki.sheetexport` не импортирует PDFBox; PDFBox используется только в модуле Renderer. Java-пакеты не содержат Typst runtime | ArchUnit / проверка зависимостей Maven |
 | Только `TypstRendererClient` обращается к внутреннему адресу Renderer | ArchUnit и интеграционный тест |
 | Renderer не имеет зависимости от JPA, PostgreSQL, Redis и API проекта | Проверка `pom.xml`/образа и состава контейнера |
 | Renderer принимает только известные `templateId`, JSON и ограниченный набор файлов; произвольный `.typ` от клиента запрещён | Контрактные и security-тесты |
 | Renderer не имеет исходящего доступа в Интернет; пакеты Typst и шрифты поставляются локально | Проверка Docker-сети и offline-тест |
-| Зависимости Renderer: Typst CLI 0.15.1, HTTP-адаптер (первичная реализация: Python 3.13 + FastAPI/Uvicorn), шаблоны и шрифты | Dockerfile, lock-файл зависимостей, `docs/licenses.md` |
+| Зависимости Renderer: Typst CLI 0.15.1, Java 21 + Spring Boot Web, Apache PDFBox 3.x, шаблоны и шрифты | Dockerfile, `pom.xml`, `docs/licenses.md` |
 | Java-side dependency: HTTP client Spring и `httpclient5` для загрузки портретов | `pom.xml`, `docs/licenses.md` |
 
   Направление взаимодействия: проект → Java-модуль → внутренний HTTP API Typst Renderer. Renderer не вызывает backend и не обращается к БД. Между Java и Renderer передаются только подготовленные данные документа и проверенные локальные ресурсы.
@@ -580,6 +581,66 @@ on any error: return Placeholder
 Задание проходит состояния `Received → Validating → WaitingForSlot → Job → Completed | Failed | TimedOut`; при недопустимых данных или отсутствии слота оно переходит в `Rejected`. Состояние `Job` включает последовательность `Prepared → Compiling → Finalizing` и выходное действие `WorkspaceManager.delete(job)`. Проверяются service token, `templateId` из allow-list, размер и тип вложения, время компиляции (12 с) и корректность итогового PDF. Ошибки возвращаются с кодом `400/401/413/422`, `503`, `504` или `500` без пользовательских данных; временный каталог удаляется в любом случае.
 - **More Information**: REQ-INT-011; REQ-SEC-006; REQ-REL-003; REQ-PERF-002; `uml/use-cases.md`; DEC-001, DEC-004, DEC-007.
 
+### DV-CLS-01-backend-classes
+
+- **ID**: DV-CLS-01-backend-classes
+- **Title**: Классы frontend и backend
+- **Viewpoint**: Логическое / статическая структура
+- **Representation**:
+
+![Классы frontend и backend](../uml/static/cd-01-backend-classes.png)
+
+*Рисунок 15 — классы frontend и backend модуля Sheet Export. Исходник: `uml/static/cd-01-backend-classes.puml`.*
+
+Диаграмма показывает пакеты `Frontend`, `Backend: API`, `Backend: model`, `Backend: SPI` и `Backend: client и image`. `PdfExportService` обращается к `CharacterExportController` по REST; контроллер вызывает `SheetExportService`; фасад использует `ProviderRegistry`, `PortraitLoader` и `TypstRendererClient`. `DndSheetProvider` реализует интерфейс `SheetDefinitionProvider`. DTO `ExportRequest`, `ExportOptions`, `SheetModel`, `PortraitAsset` и `RenderedDocument` показаны со стереотипом `<<record>>`, исключение `SheetExportException` — со стереотипом `<<exception>>`. Для атрибутов и операций указана видимость; связи показывают ассоциации, композицию, агрегацию, реализацию и зависимости.
+
+- **More Information**: REQ-FUNC-001 … 013, REQ-REUSE-001 … 004, REQ-INT-004, 009; `uml/static/cd-01-backend-classes.puml`; DEC-002, DEC-008.
+
+### DV-CLS-02-renderer-classes
+
+- **ID**: DV-CLS-02-renderer-classes
+- **Title**: Классы Typst Renderer
+- **Viewpoint**: Логическое / статическая структура
+- **Representation**:
+
+![Классы Typst Renderer](../uml/static/cd-02-renderer-classes.png)
+
+*Рисунок 16 — классы Typst Renderer. Исходник: `uml/static/cd-02-renderer-classes.puml`.*
+
+`RenderController` — Spring REST controller внутренних HTTP endpoints. Он использует `TemplateRegistry` для выбора разрешённого шаблона, `WorkspaceManager` для создания и удаления рабочего каталога, `TypstProcessRunner` для запуска `typst compile` и `PdfMetadataFinalizer` для проверки PDF и установки метаданных. `RenderManifest` описан как запись входных данных, `RenderException` — как исключение Renderer с кодом ошибки и `requestId`.
+
+- **More Information**: REQ-INT-011, REQ-SEC-006, REQ-REL-003; `uml/static/cd-02-renderer-classes.puml`; DEC-001, DEC-008.
+
+### DV-CMP-02-components
+
+- **ID**: DV-CMP-02-components
+- **Title**: Компонентная структура модуля
+- **Viewpoint**: Композиция
+- **Representation**:
+
+![Диаграмма компонентов Sheet Export](../uml/static/cmp-01-components.png)
+
+*Рисунок 17 — компоненты модуля Sheet Export. Исходник: `uml/static/cmp-01-components.puml`.*
+
+Компоненты сгруппированы в `Frontend`, `Backend` и `Typst Renderer`. Frontend вызывает backend по REST с JWT; backend использует `ProviderRegistry` и `DndSheetProvider` через SPI; `TypstRendererClient` обращается к `RenderController` по внутреннему HTTP с service token; `PortraitLoader` загружает портрет с внешнего хоста. PostgreSQL показана как существующий компонент хранения данных проекта, Typst Compiler — как внутренний компонент Renderer.
+
+- **More Information**: REQ-INT-001 … 004, 010, 011; REQ-REUSE-001; `uml/static/cmp-01-components.puml`; DEC-002, DEC-008.
+
+### DV-DPL-02-deployment-diagram
+
+- **ID**: DV-DPL-02-deployment-diagram
+- **Title**: Диаграмма развёртывания
+- **Viewpoint**: Развёртывание
+- **Representation**:
+
+![Диаграмма развёртывания Sheet Export](../uml/static/dep-01-deployment.png)
+
+*Рисунок 18 — развёртывание модуля Sheet Export. Исходник: `uml/static/dep-01-deployment.puml`.*
+
+На диаграмме показаны узел `ПК игрока` с браузером и артефактом `frontend bundle`, узел `Docker host` с контейнерами `backend` и `typst-renderer`, а также PostgreSQL и Redis. В контейнере Renderer размещены `renderer.jar`, шаблоны D&D 5e, шрифты Noto Sans и Typst CLI 0.15.1. Связи подписаны протоколами: HTTPS/REST, JDBC, Redis, HTTP внутри `render-net` и HTTPS для загрузки портрета. Renderer не публикует порт на хост и не имеет внешнего сетевого доступа.
+
+- **More Information**: REQ-INT-001, 002, 011; REQ-PORT-001; REQ-SEC-006; `uml/static/dep-01-deployment.puml`; DEC-001, DEC-002, DEC-004, DEC-008.
+
 ### DV-CON-01-concurrency
 
 - **ID**: DV-CON-01-concurrency
@@ -620,13 +681,13 @@ Docker Compose содержит существующие сервисы Live D&D
 | Сервис | Образ / сборка | Сеть | Публикация портов |
 |--------|----------------|------|-------------------|
 | Backend | Существующий образ Spring Boot | Существующая сеть проекта + `render-net` | Согласно текущей конфигурации |
-| Typst Renderer | Собственный multi-stage образ: Python 3.13 slim + Typst CLI 0.15.1 из официального образа + FastAPI/Uvicorn + pikepdf | Только `render-net` | Нет; доступен backend по `typst-renderer:8080` |
+| Typst Renderer | Собственный multi-stage образ: Maven + Java 21 (Spring Boot Web) + Typst CLI 0.15.1 из официального образа + PDFBox 3.x | Только `render-net` | Нет; доступен backend по `typst-renderer:8080` |
 
 Сервис Renderer не публикует порт на хост и не подключается к внешним сетям. Сеть `render-net` объявляется внутренней (`internal: true`). Backend подключён к ней дополнительно к своим существующим сетям. Шаблоны и шрифты включаются в образ или монтируются read-only. Рабочие каталоги создаются во временной файловой системе контейнера и удаляются после компиляции.
 
 Контейнер Renderer запускается от непривилегированного пользователя, с ограничениями CPU и памяти, `read_only` root filesystem (если это совместимо с выбранным base image), временным writable-каталогом, отключёнными capabilities и без внешнего сетевого доступа. Эти ограничения должны быть подтверждены интеграционным тестом Docker Compose.
 
-Официальный образ Typst содержит CLI (`/bin/typst`), но не предоставляет готовый HTTP API. Поэтому собственный Dockerfile добавляет небольшой HTTP-адаптер (Python 3.13 + FastAPI/Uvicorn), средство финализации PDF-метаданных pikepdf и фиксированные ресурсы приложения. Версия компилятора фиксируется на `0.15.1`; плавающий тег `latest` не используется.
+Официальный образ Typst содержит CLI (`/bin/typst`), но не предоставляет готовый HTTP API. Поэтому собственный Dockerfile собирает Spring Boot-приложение (Java 21, Spring MVC), добавляет Typst CLI 0.15.1 из официального образа, PDFBox 3.x для финализации PDF-метаданных и фиксированные ресурсы приложения. Версия компилятора фиксируется на `0.15.1`; плавающий тег `latest` не используется.
 - **More Information**: REQ-INT-001, REQ-INT-002, REQ-INT-011, REQ-SEC-006, REQ-PORT-001; DEC-001, DEC-002, DEC-004, DEC-006.
 
 ### DV-RES-01-resources
@@ -658,7 +719,7 @@ Docker Compose содержит существующие сервисы Live D&D
 
 ## 4. Решения {#4-decisions}
 
-Полные протоколы по шаблону MADR находятся в каталоге `sdd/`. Решения DEC-001 … DEC-006 описывают архитектуру модуля и генерации PDF; DEC-007 фиксирует способ моделирования динамического поведения на UML.
+Полные протоколы по шаблону MADR находятся в каталоге `sdd/`. Решения DEC-001 … DEC-006 описывают архитектуру модуля и генерации PDF; DEC-007 фиксирует способ моделирования динамического поведения на UML; DEC-008 — способ моделирования статической структуры.
 
 - **ID**: DEC-001-typst-renderer
 - **Title**: Использовать Typst Compiler в локальном сервисе генерации PDF
@@ -709,6 +770,13 @@ Docker Compose содержит существующие сервисы Live D&D
 - **Outcome**: PlantUML-исходники в `uml/diagrams/`, PNG для SDD и отчёта, описания актёров и прецедентов в `uml/use-cases.md`; монохромное оформление, человечки только у людей, внешние системы — `<<system>>`.
 - **More Information**: `sdd/ADR-0007-uml-dynamic-modeling.md`; DV-UC-01, DV-ACT-01, DV-INT-01, DV-STA-01, DV-STA-02; `uml/README.md`.
 
+- **ID**: DEC-008-static-structure-modeling
+- **Title**: Моделировать статическую структуру на UML средствами PlantUML
+- **Context**: Для ЛР6 нужна статическая структура модуля, согласованная с SRS, SDD и динамической UML-моделью; диаграммы должны храниться в git и проверяться на code review.
+- **Options**: PlantUML; Mermaid; графический редактор draw.io/Visio; только SysML v2.
+- **Outcome**: PlantUML-исходники в `uml/static/`, PNG для SDD и отчёта; диаграммы классов frontend/backend и Renderer, компонентов и развёртывания; представления DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02.
+- **More Information**: `sdd/ADR-0008-static-structure-modeling.md`; DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02; `uml/README.md`.
+
 ---
 
 ## 5. Приложения {#5-appendixes}
@@ -754,7 +822,9 @@ Docker Compose содержит существующие сервисы Live D&D
 
 | Требования SRS | Проектные представления | Решения |
 |----------------|--------------------------|---------|
-| REQ-INT-001 … 003 (запуск, тесты, совместимость) | DV-CMP-01, DV-DPL-01 | DEC-002, DEC-004 |
+| REQ-INT-001 … 003 (запуск, тесты, совместимость) | DV-CMP-01, DV-CMP-02, DV-DPL-01, DV-DPL-02 | DEC-002, DEC-004, DEC-008 |
+| REQ-FUNC-001 … 013 (классы frontend/backend) | DV-CLS-01 | DEC-002, DEC-008 |
+| REQ-INT-011, REQ-SEC-006 (классы Renderer) | DV-CLS-02 | DEC-001, DEC-008 |
 | REQ-INT-004, 009, 011 (публичный REST, авторизация, Renderer API) | DV-UC-01, DV-ACT-01, DV-IFC-01, DV-INT-01, DV-DPL-01 | DEC-001, DEC-002, DEC-004, DEC-007 |
 | REQ-INT-005 … 008 (кнопка, состояния) | DV-IFC-03, DV-STA-01 | DEC-003, DEC-007 |
 | REQ-INT-010, REQ-SEC-002, 003, REQ-REL-001 (портрет) | DV-ALG-03, DV-RES-01, DV-UC-01 | DEC-005, DEC-007 |

@@ -1,0 +1,61 @@
+@startuml cmp-01-components
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam style strictuml
+skinparam linetype ortho
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+skinparam TitleFontColor #000000
+skinparam TitleFontSize 16
+skinparam TitleFontStyle bold
+skinparam componentStyle uml2
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #000000
+skinparam componentFontColor #000000
+skinparam packageStyle rectangle
+title CMP-01. Диаграмма компонентов: Sheet Export
+
+package "Frontend" {
+  component "ExportPdfButton" as UI
+  component "pdfExport service" as FE
+}
+
+package "Backend" {
+  component "CharacterExportController" as API
+  component "SheetExportService" as SVC
+  component "ProviderRegistry" as REG
+  component "DndSheetProvider" as DND
+  component "PortraitLoader" as PL
+  component "TypstRendererClient" as CLIENT
+  component "PostgreSQL\n<<database>>" as DB
+}
+
+package "Typst Renderer" {
+  component "RenderController" as RAPI
+  component "TemplateRegistry" as TR
+  component "WorkspaceManager" as WM
+  component "TypstProcessRunner" as RUN
+  component "PdfMetadataFinalizer" as FIN
+}
+
+component "Typst Compiler 0.15.1" as TYPST
+component "Хост портрета\n<<external>>" as HOST
+
+UI --> FE
+FE --> API : REST / JWT
+API --> SVC
+SVC --> REG
+REG --> DND
+SVC --> PL
+SVC --> CLIENT
+PL --> HOST : HTTPS
+API --> DB : JPA
+CLIENT --> RAPI : HTTP / service token
+RAPI --> TR
+RAPI --> WM
+RAPI --> RUN
+RUN --> TYPST
+RAPI --> FIN
+@enduml
