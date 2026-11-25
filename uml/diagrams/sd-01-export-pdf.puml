@@ -1,28 +1,19 @@
 @startuml sd-01-export-pdf
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam style strictuml
-skinparam linetype ortho
 skinparam defaultFontName "DejaVu Sans"
-skinparam defaultFontSize 11
+skinparam defaultFontSize 12
 skinparam ArrowColor #000000
 skinparam ArrowFontColor #000000
 skinparam TitleFontColor #000000
-skinparam TitleFontSize 16
-skinparam TitleFontStyle bold
-skinparam NoteBackgroundColor #FFFFFF
-skinparam NoteBorderColor #000000
-skinparam NoteFontColor #000000
-skinparam sequenceMessageAlign center
-skinparam ParticipantPadding 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle italic
+skinparam sequenceMessageAlign left
+skinparam ParticipantPadding 20
 skinparam BoxPadding 10
 skinparam SequenceLifeLineBorderColor #000000
 skinparam SequenceGroupBorderColor #000000
 skinparam SequenceGroupBackgroundColor #FFFFFF
-skinparam SequenceGroupFontColor #000000
-skinparam SequenceGroupHeaderFontColor #000000
-skinparam SequenceDividerBackgroundColor #FFFFFF
-skinparam SequenceDividerBorderColor #000000
 skinparam ParticipantBackgroundColor #FFFFFF
 skinparam ParticipantBorderColor #000000
 skinparam ParticipantFontColor #000000
@@ -30,91 +21,41 @@ skinparam ActorBackgroundColor #FFFFFF
 skinparam ActorBorderColor #000000
 skinparam ActorFontColor #000000
 hide footbox
-title SD-01. Успешный экспорт листа персонажа в PDF (UC-01)
+title Диаграмма последовательности экспорта
 
-actor "Игрок" as P
+actor "Игрок" as Player
+participant "Интерфейс" as UI
+participant "Backend" as Backend
+participant "Renderer" as Renderer
+participant "Файловая\nсистема" as FS
 
-box "Frontend (браузер)" #FFFFFF
-  participant "Кнопка\nExportPdfButton" as UI <<boundary>>
-  participant "Файловая система\nпользователя" as FS <<boundary>>
-end box
-
-box "Backend (Spring Boot)" #FFFFFF
-  participant "CharacterExport\nController" as API <<control>>
-  participant "SheetExport\nService" as SVC <<control>>
-  participant "DndSheet\nProvider" as DND
-  participant "Portrait\nLoader" as PL
-  participant "TypstRenderer\nClient" as RC
-end box
-
-participant "Typst Renderer" as R <<system>>
-
-P -> UI : нажать «Export to PDF»
+Player -> UI : экспортировать лист
 activate UI
 
-UI -> FS : showSaveFilePicker(имя файла)
+UI -> FS : выбрать файл
 activate FS
-alt игрок отменил диалог
-  FS --> UI : AbortError
+alt отмена
+  FS --> UI : отмена
   deactivate FS
-  UI --> P : кнопка снова активна
+  UI --> Player : исходное состояние
 else файл выбран
-  FS --> UI : FileSystemFileHandle
+  FS --> UI : файл
   deactivate FS
-
-  UI -> UI : сохранить отложенные правки
-  UI -> API : GET /characters/{id}/export/pdf\nAuthorization: Bearer JWT
-  activate API
-  API -> API : проверить JWT и владельца
-
-  alt запрос завершился ошибкой
-    ref over API, SVC, RC, R : SD-02. Обработка ошибок
-    deactivate API
-  else запрос успешен
-    API -> SVC : export(characterId)
-    activate SVC
-    SVC -> SVC : acquire(slot),\nожидание до 10 с
-
-    SVC -> DND : build(character)
-    activate DND
-    DND --> SVC : SheetModel
-    deactivate DND
-
-    opt задан portraitUrl
-      SVC -> PL : load(portraitUrl)
-      activate PL
-      PL --> SVC : проверенные байты\nили Placeholder
-      deactivate PL
-    end
-
-    SVC -> RC : render(SheetModel, portrait)
-    activate RC
-    RC -> R : POST /internal/v1/render\n(manifest, portrait, service token)
-    activate R
-    note right of R
-      Renderer проверяет токен и templateId,
-      создаёт рабочий каталог, запускает
-      typst compile и удаляет каталог
-      после финализации PDF.
-    end note
-    R --> RC : 200 application/pdf
-    deactivate R
-    RC --> SVC : PDF
-    deactivate RC
-
-    SVC -> SVC : записать метрики\nи событие журнала
-    SVC --> API : PDF
-    deactivate SVC
-
-    API --> UI : 200 application/pdf\nContent-Disposition: attachment
-    deactivate API
-
-    UI -> FS : createWritable().write(pdf).close()
-    activate FS
-    FS --> UI : файл записан
-    deactivate FS
-    UI --> P : toast «PDF сохранён»
-  end
+  UI -> Backend : запросить PDF
+  activate Backend
+  Backend -> Backend : получить данные\nи построить модель
+  Backend -> Renderer : передать модель
+  activate Renderer
+  Renderer -> Renderer : скомпилировать PDF
+  Renderer --> Backend : PDF
+  deactivate Renderer
+  Backend --> UI : PDF
+  deactivate Backend
+  UI -> FS : записать PDF
+  activate FS
+  FS --> UI : файл записан
+  deactivate FS
+  UI --> Player : сообщение об успехе
 end
 deactivate UI
 @enduml

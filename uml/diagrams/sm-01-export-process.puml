@@ -1,0 +1,36 @@
+@startuml sm-01-export-process
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+skinparam TitleFontColor #000000
+skinparam TitleFontSize 14
+skinparam TitleFontStyle italic
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  StartColor #000000
+  EndColor #000000
+}
+title Диаграмма состояний экспорта
+hide empty description
+
+[*] --> Idle : открыть лист
+state "Idle\n(Готов)" as Idle
+state "ChoosingFile\n(Выбор файла)" as ChoosingFile
+state "Generating\n(Формирование PDF)" as Generating
+state "Saving\n(Сохранение)" as Saving
+state "Done\n(Готово)" as Done
+
+Idle --> ChoosingFile : экспортировать
+ChoosingFile --> Idle : отмена
+ChoosingFile --> Generating : файл выбран
+Generating --> Saving : PDF получен
+Generating --> Idle : ошибка\n/ сообщение
+Saving --> Done : файл записан
+Saving --> Idle : ошибка записи\n/ сообщение
+Done --> [*] : закрыть сообщение
+@enduml
