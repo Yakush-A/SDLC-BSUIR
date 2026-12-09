@@ -96,13 +96,13 @@ SDD определяет структуру реализации и служит
 | 15 | Лабораторная работа №4, БГУИР | Нормативная | `Лабораторная_работа_4.pdf` |
 | 16 | Лабораторная работа №5, БГУИР | Нормативная | `Лабораторная_работа_5.pdf` |
 | 17 | Модель вариантов использования, глоссарий и дополнительные спецификации | Нормативная | `uml/` |
-| 18 | UML-диаграммы динамического поведения (PlantUML) | Нормативная | `uml/diagrams/` |
-| 19 | UML-диаграммы статической структуры (PlantUML) | Нормативная | `uml/static/` |
-| 20 | PlantUML | Справочная | https://plantuml.com/ |
+| 18 | UML-диаграммы динамического поведения (draw.io) | Нормативная | `uml/diagrams/` |
+| 19 | UML-диаграммы статической структуры (draw.io) | Нормативная | `uml/static/` |
+| 20 | draw.io | Справочная | https://www.drawio.com/ |
 
 ### 1.5 Обзор документа {#15-document-overview}
 
-Раздел 2 описывает общую архитектуру, стейкхолдеров и выбранные точки зрения. Раздел 3 содержит проектные представления с ID `DV-XXX-NN`, связи с требованиями SRS и решениями ADR. Раздел 4 кратко перечисляет принятые решения, полные обоснования находятся в `sdd/`. Раздел 5 содержит приоритеты, трассировку, соответствие данных полям листа, конфигурацию и риски. Диаграммы контекста и архитектуры описывают интеграцию с Typst Renderer; их исходники SysML v2 хранятся в `srs/diagrams/`. UML-модель динамического поведения (варианты использования, активность, состояния, последовательности) хранится в `uml/`; её исходники PlantUML и PNG находятся в `uml/diagrams/`, описания актёров и прецедентов — в `uml/use-cases.md`. Статическая UML-модель (классы, компоненты, развёртывание) хранится в `uml/static/`.
+Раздел 2 описывает общую архитектуру, стейкхолдеров и выбранные точки зрения. Раздел 3 содержит проектные представления с ID `DV-XXX-NN`, связи с требованиями SRS и решениями ADR. Раздел 4 кратко перечисляет принятые решения, полные обоснования находятся в `sdd/`. Раздел 5 содержит приоритеты, трассировку, соответствие данных полям листа, конфигурацию и риски. Диаграммы контекста и архитектуры описывают интеграцию с Typst Renderer; их исходники SysML v2 хранятся в `srs/diagrams/`. UML-модель динамического поведения (варианты использования, активность, состояния, последовательности) хранится в `uml/`; её PNG находятся в `uml/diagrams/`, описания актёров и прецедентов — в `uml/use-cases.md`. Статическая UML-модель (классы, компоненты, развёртывание) хранится в `uml/static/`.
 
 ---
 
@@ -155,9 +155,9 @@ SDD определяет структуру реализации и служит
 - **Viewpoint**: Варианты использования
 - **Representation**:
 
-![Диаграмма вариантов использования](../uml/diagrams/uc-01-use-case.png)
+![Диаграмма вариантов использования](../uml/diagrams/01-use-case.png)
 
-*Рисунок 9 — диаграмма вариантов использования Sheet Export. Исходник: `uml/diagrams/uc-01-use-case.puml`.*
+*Рисунок 9 — диаграмма вариантов использования Sheet Export. Файл: `uml/diagrams/01-use-case.png`.*
 
 Модель содержит 5 актёров и 10 прецедентов. Люди (Игрок, Разработчик, Оператор) показаны в нотации UML как актёры-«человечки»; внешние системы (Typst Renderer, Хост портрета) — прямоугольниками со стереотипом `<<system>>`.
 
@@ -420,13 +420,13 @@ public record SheetModel(
 - **Viewpoint**: Взаимодействие
 - **Representation**:
 
-![Диаграмма последовательности: успешный экспорт](../uml/diagrams/sd-01-export-pdf.png)
+![Диаграмма последовательности: успешный экспорт](../uml/diagrams/04-sequence.png)
 
-*Рисунок 10 — успешный сценарий экспорта (UC-01). Исходник: `uml/diagrams/sd-01-export-pdf.puml`.*
+*Рисунок 10 — успешный сценарий экспорта (UC-01). Файл: `uml/diagrams/04-sequence.png`.*
 
-![Диаграмма последовательности: обработка ошибок](../uml/diagrams/sd-02-handle-errors.png)
+![Диаграмма последовательности: обработка ошибок](../uml/diagrams/04-sequence.png)
 
-*Рисунок 11 — обработка ошибок экспорта (UC-07). Исходник: `uml/diagrams/sd-02-handle-errors.puml`.*
+*Рисунок 11 — обработка ошибок экспорта (UC-07). Файл: `uml/diagrams/04-sequence.png`.*
 
 1. Frontend обрабатывает пользовательский клик и, если API поддерживается, сразу открывает диалог сохранения.
 2. После выбора файла frontend инициирует сохранение отложенных изменений персонажа.
@@ -544,9 +544,9 @@ on any error: return Placeholder
 - **Viewpoint**: Алгоритм / динамика поведения
 - **Representation**:
 
-![Диаграмма активности: экспорт листа персонажа](../uml/diagrams/ad-01-export-pdf.png)
+![Диаграмма активности: экспорт листа персонажа](../uml/diagrams/02-activity.png)
 
-*Рисунок 12 — диаграмма активности экспорта (UC-01). Исходник: `uml/diagrams/ad-01-export-pdf.puml`.*
+*Рисунок 12 — диаграмма активности экспорта (UC-01). Файл: `uml/diagrams/02-activity.png`.*
 
 Диаграмма детализирует основной поток UC-01 в дорожках «Игрок», «Frontend», «Backend» и «Typst Renderer». Показаны выбор файла и отмена диалога, сохранение отложенных правок, проверка JWT и владельца, ожидание слота генерации, подготовка портрета, вызов Renderer, проверка манифеста и слота компиляции, создание рабочего каталога, `typst compile`, финализация PDF, запись файла и обработка ошибок. Ветви ошибок сведены в общий обработчик: частичный файл не сохраняется, пользователь получает сообщение, кнопка возвращается в `idle`.
 
@@ -560,9 +560,9 @@ on any error: return Placeholder
 - **Viewpoint**: Динамика состояний
 - **Representation**:
 
-![Диаграмма состояний кнопки экспорта](../uml/diagrams/sm-01-export-button.png)
+![Диаграмма состояний кнопки экспорта](../uml/diagrams/03-state.png)
 
-*Рисунок 13 — состояния кнопки «Export to PDF». Исходник: `uml/diagrams/sm-01-export-button.puml`.*
+*Рисунок 13 — состояния кнопки «Export to PDF». Файл: `uml/diagrams/03-state.png`.*
 
 Сохраняются состояния `Disabled`, `Idle`, `ChoosingLocation`, `Busy` с внутренней последовательностью `Preparing → Generating → Writing` и `Failed`. Переходы: `CharacterLoaded`/`CharacterUnloaded`, `ClickExport`, `LocationChosen`, `UserCancelled`, `FileWritten`, `Error`, `Dismiss`. В состоянии `Busy` frontend ожидает ответ backend, внутри которого выполняется обращение к Typst Renderer. Повторный `ClickExport` вне `Idle` игнорируется. При отсутствии `showSaveFilePicker` состояние `ChoosingLocation` пропускается, скачивание выполняется через `<a download>`; при ошибке вызывается `abort()` открытой записи. Исходная SysML-схема процесса остаётся в `srs/diagrams/04-export-flow.png`.
 - **More Information**: REQ-INT-007, REQ-FUNC-006, REQ-FUNC-007, REQ-FUNC-021; `uml/use-cases.md`; DEC-003, DEC-007.
@@ -574,9 +574,9 @@ on any error: return Placeholder
 - **Viewpoint**: Динамика состояний
 - **Representation**:
 
-![Диаграмма состояний задания Renderer](../uml/diagrams/sm-02-render-job.png)
+![Диаграмма состояний задания Renderer](../uml/diagrams/03-state.png)
 
-*Рисунок 14 — состояния задания рендеринга. Исходник: `uml/diagrams/sm-02-render-job.puml`.*
+*Рисунок 14 — состояния задания рендеринга. Файл: `uml/diagrams/03-state.png`.*
 
 Задание проходит состояния `Received → Validating → WaitingForSlot → Job → Completed | Failed | TimedOut`; при недопустимых данных или отсутствии слота оно переходит в `Rejected`. Состояние `Job` включает последовательность `Prepared → Compiling → Finalizing` и выходное действие `WorkspaceManager.delete(job)`. Проверяются service token, `templateId` из allow-list, размер и тип вложения, время компиляции (12 с) и корректность итогового PDF. Ошибки возвращаются с кодом `400/401/413/422`, `503`, `504` или `500` без пользовательских данных; временный каталог удаляется в любом случае.
 - **More Information**: REQ-INT-011; REQ-SEC-006; REQ-REL-003; REQ-PERF-002; `uml/use-cases.md`; DEC-001, DEC-004, DEC-007.
@@ -590,11 +590,11 @@ on any error: return Placeholder
 
 ![Классы frontend и backend](../uml/static/cd-01-backend-classes.png)
 
-*Рисунок 15 — классы frontend и backend модуля Sheet Export. Исходник: `uml/static/cd-01-backend-classes.puml`.*
+*Рисунок 15 — классы frontend и backend модуля Sheet Export. Файл: `uml/static/cd-01-backend-classes.png`.*
 
 Диаграмма показывает пакеты `Frontend`, `Backend: API`, `Backend: model`, `Backend: SPI` и `Backend: client и image`. `PdfExportService` обращается к `CharacterExportController` по REST; контроллер вызывает `SheetExportService`; фасад использует `ProviderRegistry`, `PortraitLoader` и `TypstRendererClient`. `DndSheetProvider` реализует интерфейс `SheetDefinitionProvider`. DTO `ExportRequest`, `ExportOptions`, `SheetModel`, `PortraitAsset` и `RenderedDocument` показаны со стереотипом `<<record>>`, исключение `SheetExportException` — со стереотипом `<<exception>>`. Для атрибутов и операций указана видимость; связи показывают ассоциации, композицию, агрегацию, реализацию и зависимости.
 
-- **More Information**: REQ-FUNC-001 … 013, REQ-REUSE-001 … 004, REQ-INT-004, 009; `uml/static/cd-01-backend-classes.puml`; DEC-002, DEC-008.
+- **More Information**: REQ-FUNC-001 … 013, REQ-REUSE-001 … 004, REQ-INT-004, 009; `uml/static/cd-01-backend-classes.png`; DEC-002, DEC-008.
 
 ### DV-CLS-02-renderer-classes
 
@@ -605,11 +605,11 @@ on any error: return Placeholder
 
 ![Классы Typst Renderer](../uml/static/cd-02-renderer-classes.png)
 
-*Рисунок 16 — классы Typst Renderer. Исходник: `uml/static/cd-02-renderer-classes.puml`.*
+*Рисунок 16 — классы Typst Renderer. Файл: `uml/static/cd-02-renderer-classes.png`.*
 
 `RenderController` — Spring REST controller внутренних HTTP endpoints. Он использует `TemplateRegistry` для выбора разрешённого шаблона, `WorkspaceManager` для создания и удаления рабочего каталога, `TypstProcessRunner` для запуска `typst compile` и `PdfMetadataFinalizer` для проверки PDF и установки метаданных. `RenderManifest` описан как запись входных данных, `RenderException` — как исключение Renderer с кодом ошибки и `requestId`.
 
-- **More Information**: REQ-INT-011, REQ-SEC-006, REQ-REL-003; `uml/static/cd-02-renderer-classes.puml`; DEC-001, DEC-008.
+- **More Information**: REQ-INT-011, REQ-SEC-006, REQ-REL-003; `uml/static/cd-02-renderer-classes.png`; DEC-001, DEC-008.
 
 ### DV-CMP-02-components
 
@@ -620,11 +620,11 @@ on any error: return Placeholder
 
 ![Диаграмма компонентов Sheet Export](../uml/static/cmp-01-components.png)
 
-*Рисунок 17 — компоненты модуля Sheet Export. Исходник: `uml/static/cmp-01-components.puml`.*
+*Рисунок 17 — компоненты модуля Sheet Export. Файл: `uml/static/cmp-01-components.png`.*
 
 Компоненты сгруппированы в `Frontend`, `Backend` и `Typst Renderer`. Frontend вызывает backend по REST с JWT; backend использует `ProviderRegistry` и `DndSheetProvider` через SPI; `TypstRendererClient` обращается к `RenderController` по внутреннему HTTP с service token; `PortraitLoader` загружает портрет с внешнего хоста. PostgreSQL показана как существующий компонент хранения данных проекта, Typst Compiler — как внутренний компонент Renderer.
 
-- **More Information**: REQ-INT-001 … 004, 010, 011; REQ-REUSE-001; `uml/static/cmp-01-components.puml`; DEC-002, DEC-008.
+- **More Information**: REQ-INT-001 … 004, 010, 011; REQ-REUSE-001; `uml/static/cmp-01-components.png`; DEC-002, DEC-008.
 
 ### DV-DPL-02-deployment-diagram
 
@@ -635,11 +635,11 @@ on any error: return Placeholder
 
 ![Диаграмма развёртывания Sheet Export](../uml/static/dep-01-deployment.png)
 
-*Рисунок 18 — развёртывание модуля Sheet Export. Исходник: `uml/static/dep-01-deployment.puml`.*
+*Рисунок 18 — развёртывание модуля Sheet Export. Файл: `uml/static/dep-01-deployment.png`.*
 
 На диаграмме показаны узел `ПК игрока` с браузером и артефактом `frontend bundle`, узел `Docker host` с контейнерами `backend` и `typst-renderer`, а также PostgreSQL и Redis. В контейнере Renderer размещены `renderer.jar`, шаблоны D&D 5e, шрифты Noto Sans и Typst CLI 0.15.1. Связи подписаны протоколами: HTTPS/REST, JDBC, Redis, HTTP внутри `render-net` и HTTPS для загрузки портрета. Renderer не публикует порт на хост и не имеет внешнего сетевого доступа.
 
-- **More Information**: REQ-INT-001, 002, 011; REQ-PORT-001; REQ-SEC-006; `uml/static/dep-01-deployment.puml`; DEC-001, DEC-002, DEC-004, DEC-008.
+- **More Information**: REQ-INT-001, 002, 011; REQ-PORT-001; REQ-SEC-006; `uml/static/dep-01-deployment.png`; DEC-001, DEC-002, DEC-004, DEC-008.
 
 ### DV-CON-01-concurrency
 
@@ -764,17 +764,17 @@ Docker Compose содержит существующие сервисы Live D&D
 - **More Information**: `sdd/ADR-0006-fonts.md`; DV-RES-01.
 
 - **ID**: DEC-007-uml-dynamic-modeling
-- **Title**: Моделировать динамическое поведение на UML средствами PlantUML
-- **Context**: Для ЛР5 нужна модель динамического поведения, связанная с SRS и SDD и хранимая в git; SRS уже использует SysML v2, но для UML-диаграмм нужен текстовый формат и стандартная нотация.
-- **Options**: PlantUML; Mermaid; графический редактор draw.io/Visio; только SysML v2.
-- **Outcome**: PlantUML-исходники в `uml/diagrams/`, PNG для SDD и отчёта, описания актёров и прецедентов в `uml/use-cases.md`; монохромное оформление, человечки только у людей, внешние системы — `<<system>>`.
+- **Title**: Моделировать динамическое поведение на UML в draw.io
+- **Context**: Для ЛР5 нужна модель динамического поведения, связанная с SRS и SDD и хранимая в git; SRS уже использует SysML v2, но для UML-диаграмм нужна стандартная нотация и единое оформление.
+- **Options**: draw.io; Mermaid; Visio; только SysML v2.
+- **Outcome**: PNG в `uml/diagrams/`, редактируемые `.drawio`-исходники в `lab5/uml-drawio/`, описания актёров и прецедентов в `uml/use-cases.md`; монохромное оформление, человечки только у людей, внешние системы — `<<system>>`.
 - **More Information**: `sdd/ADR-0007-uml-dynamic-modeling.md`; DV-UC-01, DV-ACT-01, DV-INT-01, DV-STA-01, DV-STA-02; `uml/README.md`.
 
 - **ID**: DEC-008-static-structure-modeling
-- **Title**: Моделировать статическую структуру на UML средствами PlantUML
+- **Title**: Моделировать статическую структуру на UML в draw.io
 - **Context**: Для ЛР6 нужна статическая структура модуля, согласованная с SRS, SDD и динамической UML-моделью; диаграммы должны храниться в git и проверяться на code review.
-- **Options**: PlantUML; Mermaid; графический редактор draw.io/Visio; только SysML v2.
-- **Outcome**: PlantUML-исходники в `uml/static/`, PNG для SDD и отчёта; диаграммы классов frontend/backend и Renderer, компонентов и развёртывания; представления DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02.
+- **Options**: draw.io; Mermaid; Visio; только SysML v2.
+- **Outcome**: PNG в `uml/static/`, редактируемые `.drawio`-исходники в `lab6/uml-drawio/`; диаграммы классов frontend/backend и Renderer, компонентов и развёртывания; представления DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02.
 - **More Information**: `sdd/ADR-0008-static-structure-modeling.md`; DV-CLS-01, DV-CLS-02, DV-CMP-02, DV-DPL-02; `uml/README.md`.
 
 ---
